@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<!-- LANStream landing page — single file, self-contained. To rename: find/replace "LANStream". -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LANStream — Free Capture Card Alternative (WebRTC, Browser-Based)</title>
+<meta name="description" content="Stream your gaming PC to your streaming PC over LAN without a $200 capture card. Free, open source, single HTML file. ~50 ms latency.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #131825;
+  --surface-2: #1a2032;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #e5e7eb;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
+  --accent: #22d3ee;
+  --accent-2: #06b6d4;
+  --pro: #a78bfa;
+  --green: #34d399;
+  --red: #f87171;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+@media (min-width: 768px) { .container { padding: 0 40px; } }
+
+/* Nav */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10, 14, 26, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.nav-logo-icon {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--bg);
+}
+.nav-links {
+  display: none; gap: 32px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text-2);
+  font-size: 14px; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta-wrap { display: none; }
+@media (min-width: 768px) {
+  .nav-links { display: flex; }
+  .nav-cta-wrap { display: inline-flex; align-items: center; }
+}
+.menu-btn {
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  color: var(--text);
+}
+.menu-btn:hover { background: var(--surface); }
+@media (min-width: 768px) { .menu-btn { display: none; } }
+.mobile-menu {
+  display: none;
+  position: fixed; inset: 64px 0 0 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  z-index: 99;
+  padding: 24px;
+}
+.mobile-menu.open { display: block; }
+.mobile-menu ul { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.mobile-menu a { font-size: 18px; font-weight: 500; color: var(--text-2); }
+.mobile-menu a:hover { color: var(--text); }
+.mobile-menu .btn { margin-top: 12px; width: 100%; justify-content: center; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 15px; font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--bg);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(34, 211, 238, 0.28);
+}
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.btn-sm { padding: 8px 14px; font-size: 14px; }
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 72px 0 96px;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -260px; left: 50%;
+  transform: translateX(-50%);
+  width: 900px; height: 700px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.14) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 40%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-inner {
+  position: relative;
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  border-radius: 100px;
+  font-size: 13px; font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.hero h1 {
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin-bottom: 20px;
+}
+.hero h1 .accent { color: var(--accent); }
+.hero-sub {
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  color: var(--text-2);
+  margin: 0 auto 32px;
+  max-width: 620px;
+}
+.hero-ctas {
+  display: flex; flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.hero-micro {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 56px;
+  letter-spacing: 0.01em;
+}
+.hero-flow {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.flow-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text);
+}
+.flow-card svg { color: var(--accent); }
+.flow-arrow {
+  color: var(--text-3);
+  display: none;
+}
+@media (min-width: 640px) { .flow-arrow { display: inline-flex; } }
+.flow-latency {
+  padding: 4px 10px;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Sections */
+section { padding: 72px 0; }
+@media (min-width: 768px) { section { padding: 112px 0; } }
+.section-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 48px;
+}
+.section-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  margin-bottom: 14px;
+}
+.section-sub {
+  font-size: 1.05rem;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+/* Problem */
+.problem-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 640px) { .problem-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+.problem-card {
+  display: flex; gap: 16px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.problem-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+.problem-icon {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.15);
+  border-radius: 10px;
+  color: var(--red);
+}
+.problem-card h3 {
+  font-size: 16px; font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: -0.005em;
+}
+.problem-card p {
+  font-size: 14px; color: var(--text-2);
+  line-height: 1.5;
+}
+
+/* Solution */
+.solution {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.solution-intro {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 48px;
+  font-size: 1.05rem;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.solution-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  position: relative;
+}
+@media (min-width: 768px) {
+  .solution-steps { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+}
+.solution-step {
+  text-align: center;
+  padding: 28px 24px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.solution-step-label {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+.solution-step-icon {
+  width: 56px; height: 56px;
+  margin: 0 auto 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  color: var(--accent);
+}
+.solution-step h3 {
+  font-size: 17px; font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.solution-step p {
+  font-size: 14px; color: var(--text-2);
+  line-height: 1.55;
+}
+
+/* Features */
+.features-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 640px) { .features-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+@media (min-width: 1024px) { .features-grid { grid-template-columns: repeat(4, 1fr); } }
+.feature-card {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative;
+}
+@media (min-width: 1024px) {
+  /* 8 cards: 4 across × 2 rows. Make the first row (core 4) slightly emphasized, and the 2nd row (PRO 4) show the split. */
+}
+.feature-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+.feature-icon {
+  width: 42px; height: 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.15);
+  border-radius: 10px;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.feature-card.pro-feature {
+  border-style: dashed;
+  border-color: rgba(167, 139, 250, 0.25);
+  background: linear-gradient(180deg, rgba(167, 139, 250, 0.04), var(--surface) 50%);
+}
+.feature-card.pro-feature .feature-icon {
+  background: rgba(167, 139, 250, 0.08);
+  border-color: rgba(167, 139, 250, 0.2);
+  color: var(--pro);
+}
+.feature-card h3 {
+  font-size: 16px; font-weight: 600;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap;
+  letter-spacing: -0.005em;
+}
+.feature-card p {
+  font-size: 14px; color: var(--text-2);
+  line-height: 1.5;
+}
+.pro-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(167, 139, 250, 0.12);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--pro);
+  letter-spacing: 0.06em;
+}
+
+/* Comparison */
+.comparison-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.comparison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  min-width: 640px;
+}
+.comparison th,
+.comparison td {
+  padding: 16px 22px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.comparison tr:last-child th,
+.comparison tr:last-child td { border-bottom: none; }
+.comparison th {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--bg);
+}
+.comparison th.highlight,
+.comparison td.highlight {
+  background: rgba(34, 211, 238, 0.04);
+  color: var(--text);
+}
+.comparison th.highlight {
+  color: var(--accent);
+  font-weight: 700;
+}
+.comparison td.highlight {
+  font-weight: 500;
+}
+.comparison .col-feature { width: 30%; }
+.comparison .col-lanstream { width: 35%; }
+.comparison .col-elgato { width: 35%; }
+.comparison-note {
+  margin-top: 20px;
+  padding: 18px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+.comparison-note strong { color: var(--text); font-weight: 600; }
+
+/* How it works */
+.how-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 768px) { .how-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.how-step {
+  padding: 28px 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  position: relative;
+}
+.how-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.1);
+}
+.how-step h3 {
+  font-size: 17px; font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.how-step p {
+  font-size: 14px; color: var(--text-2);
+  line-height: 1.6;
+}
+
+/* Pricing */
+.pricing-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px;
+  gap: 2px;
+}
+.pricing-toggle-wrap {
+  display: flex; justify-content: center;
+  margin-bottom: 36px;
+}
+.pricing-toggle button {
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: color 0.2s, background 0.2s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.pricing-toggle button.active {
+  background: var(--accent);
+  color: var(--bg);
+}
+.pricing-toggle .toggle-savings {
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 600;
+  padding: 2px 6px;
+  background: rgba(52, 211, 153, 0.1);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.pricing-toggle button.active .toggle-savings {
+  background: rgba(10, 14, 26, 0.2);
+  color: var(--bg);
+}
+.pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+@media (min-width: 768px) { .pricing-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+.price-card {
+  padding: 32px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  display: flex; flex-direction: column;
+}
+.price-card.featured {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 24px 60px -10px rgba(34, 211, 238, 0.12);
+  position: relative;
+}
+.price-card.featured::before {
+  content: "Most Popular";
+  position: absolute;
+  top: -12px; left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.price-card h3 {
+  font-size: 20px; font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.price-card > p {
+  color: var(--text-2);
+  font-size: 14px;
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+.price-tag {
+  margin-bottom: 24px;
+  display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
+}
+.price-amount {
+  font-size: 42px; font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.price-period {
+  font-size: 15px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.price-savings {
+  display: none;
+  padding: 3px 8px;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.02em;
+  margin-left: 4px;
+}
+.price-features {
+  list-style: none;
+  display: flex; flex-direction: column;
+  gap: 11px;
+  margin-bottom: 28px;
+  flex: 1;
+}
+.price-features li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+.price-features li.included { color: var(--text); }
+.price-features li svg { flex-shrink: 0; margin-top: 1px; }
+.price-features li .yes { color: var(--green); }
+.price-features li .no { color: var(--text-3); }
+.price-cta { width: 100%; justify-content: center; }
+
+/* FAQ */
+.faq {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex; flex-direction: column;
+  gap: 8px;
+}
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.faq-item.open { border-color: var(--border-strong); }
+.faq-q {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%;
+  padding: 20px 24px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.faq-q:hover { color: var(--accent); }
+.faq-icon {
+  flex-shrink: 0;
+  margin-left: 16px;
+  transition: transform 0.25s, color 0.2s;
+  color: var(--text-3);
+}
+.faq-item.open .faq-icon { transform: rotate(180deg); color: var(--accent); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+.faq-item.open .faq-a { max-height: 500px; }
+.faq-a-inner { padding: 0 24px 22px; }
+.faq-a-inner a { color: var(--accent); }
+.faq-a-inner a:hover { text-decoration: underline; }
+
+/* Final CTA */
+.final-cta-wrap {
+  padding: 0 24px;
+}
+@media (min-width: 768px) { .final-cta-wrap { padding: 0 40px; } }
+.final-cta {
+  position: relative;
+  text-align: center;
+  padding: 80px 24px;
+  background: var(--surface);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+@media (min-width: 768px) { .final-cta { padding: 112px 40px; } }
+.final-cta::before {
+  content: "";
+  position: absolute;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 800px; height: 500px;
+  background: radial-gradient(ellipse, rgba(34, 211, 238, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.final-cta-inner {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.final-cta h2 {
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.final-cta p {
+  font-size: 1.05rem;
+  color: var(--text-2);
+  margin-bottom: 32px;
+  line-height: 1.55;
+}
+.final-cta-buttons {
+  display: flex; gap: 12px; justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Footer */
+footer {
+  padding: 64px 0 32px;
+  border-top: 1px solid var(--border);
+  margin-top: 80px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  margin-bottom: 48px;
+}
+@media (min-width: 640px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; } }
+.footer-brand p {
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.6;
+  max-width: 320px;
+  margin-top: 14px;
+}
+.footer-col h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col a { font-size: 14px; color: var(--text-2); transition: color 0.2s; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom {
+  display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-3);
+  gap: 12px;
+}
+
+/* Fade in on scroll */
+.fade-in {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="#" class="nav-logo">
+      <span class="nav-logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </span>
+      LANStream
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#comparison">Compare</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-cta-wrap">
+      <a href="{{GITHUB_URL}}" class="btn btn-primary btn-sm" data-placeholder="github">Get LANStream</a>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <ul>
+      <li><a href="#features" class="mobile-link">Features</a></li>
+      <li><a href="#comparison" class="mobile-link">Compare</a></li>
+      <li><a href="#how" class="mobile-link">How it works</a></li>
+      <li><a href="#pricing" class="mobile-link">Pricing</a></li>
+      <li><a href="#faq" class="mobile-link">FAQ</a></li>
+      <li><a href="{{GITHUB_URL}}" class="btn btn-primary" data-placeholder="github">Get LANStream</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container hero-inner">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Free · Open Source · v3
+    </div>
+    <h1>Stream Your Game Over LAN.<br><span class="accent">No Capture Card.</span></h1>
+    <p class="hero-sub">A free, open-source browser app that streams your gaming PC to your streaming PC over WebRTC. ~50 ms latency.</p>
+    <div class="hero-ctas">
+      <a href="{{GITHUB_URL}}" class="btn btn-primary" data-placeholder="github">Get LANStream — Free</a>
+      <a href="#how" class="btn btn-secondary">See How It Works</a>
+    </div>
+    <p class="hero-micro">Open source · Works in your browser · 2-minute setup</p>
+
+    <div class="hero-flow">
+      <div class="flow-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Gaming PC
+      </div>
+      <div class="flow-arrow">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+      <div class="flow-card">
+        <span class="flow-latency">~50ms</span>
+        WebRTC P2P
+      </div>
+      <div class="flow-arrow">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+      <div class="flow-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Streaming PC
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Problem -->
+<section id="problem">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">The status quo</div>
+      <h2 class="section-title">You want to stream from a two-PC setup. Here's what's in the way.</h2>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card fade-in">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div>
+          <h3>An Elgato costs $200.</h3>
+          <p>One piece of plastic to move a screen from one PC to another.</p>
+        </div>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <div>
+          <h3>Hardware setup eats your evening.</h3>
+          <p>Drivers, firmware, OBS config, the right USB port, the right HDMI cable.</p>
+        </div>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <h3>It breaks.</h3>
+          <p>Capture cards overheat, lose firmware, and need warranty RMA at the worst possible time.</p>
+        </div>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <h3>You can't share with a friend.</h3>
+          <p>Most capture cards are one-in, one-out. If a friend on the same WiFi wants to watch you play, they're out of luck.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Solution -->
+<section class="solution">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">The fix</div>
+      <h2 class="section-title">Replace the capture card with two browser tabs.</h2>
+    </div>
+    <p class="solution-intro fade-in">LANStream replaces the capture card with a single browser tab on each PC. Open the page on your gaming PC, share the screen, paste the room ID into the page on your streaming PC, and window-capture the result in OBS. The video travels P2P over your local network using WebRTC — no servers in the middle, no encoder box, no driver CD.</p>
+    <div class="solution-steps">
+      <div class="solution-step fade-in">
+        <span class="solution-step-label">Step 1</span>
+        <div class="solution-step-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3>Gaming PC browser tab</h3>
+        <p>Open LANStream in Chrome or Edge, click "Share Screen," and pick the display your game is on.</p>
+      </div>
+      <div class="solution-step fade-in">
+        <span class="solution-step-label">Step 2</span>
+        <div class="solution-step-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>WebRTC P2P over LAN</h3>
+        <p>Your browser negotiates a direct peer connection with the other PC. The video never touches the public internet.</p>
+      </div>
+      <div class="solution-step fade-in">
+        <span class="solution-step-label">Step 3</span>
+        <div class="solution-step-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3>Streaming PC browser tab</h3>
+        <p>Paste the room ID, click "Connect." Add the tab as a Window Capture source in OBS. You're live.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">What you get</div>
+      <h2 class="section-title">Capture card features, without the capture card.</h2>
+      <p class="section-sub">Six core features on the free tier. Two more on Pro, in development.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <h3>1080p @ 60 fps</h3>
+        <p>Full HD capture at the framerate your game actually runs at.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>~50 ms LAN latency</h3>
+        <p>WebRTC P2P over your local network. Lower than most capture cards.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3>No install</h3>
+        <p>It's a webpage. Works on Windows, macOS, Linux, Chromebooks.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </div>
+        <h3>OBS integration</h3>
+        <p>Add the receiver tab as a Window Capture source in two clicks.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3>Zero hardware cost</h3>
+        <p>No capture card, no HDMI cable, no driver downloads. Free, forever.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </div>
+        <h3>Open source</h3>
+        <p>Single HTML file. Read it, fork it, self-host it.</p>
+      </div>
+      <div class="feature-card pro-feature fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </div>
+        <h3>Audio streaming <span class="pro-pill">PRO</span></h3>
+        <p>Capture the game's audio alongside the video, no extra wiring.</p>
+      </div>
+      <div class="feature-card pro-feature fade-in">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Multi-receiver <span class="pro-pill">PRO</span></h3>
+        <p>One sender, many viewers on your LAN. Great for local playtests, dev demos, party nights.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comparison -->
+<section id="comparison">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">Honest comparison</div>
+      <h2 class="section-title">LANStream vs. Elgato HD60.</h2>
+      <p class="section-sub">Where Elgato wins, we say so.</p>
+    </div>
+    <div class="comparison-wrap fade-in">
+      <table class="comparison">
+        <thead>
+          <tr>
+            <th class="col-feature">Feature</th>
+            <th class="col-lanstream highlight">LANStream (Free)</th>
+            <th class="col-elgato">Elgato HD60</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Price</td>
+            <td class="highlight">$0 (open source)</td>
+            <td>$150–$200 USD</td>
+          </tr>
+          <tr>
+            <td>Setup time</td>
+            <td class="highlight">~2 minutes</td>
+            <td>~20–40 minutes</td>
+          </tr>
+          <tr>
+            <td>Latency over LAN</td>
+            <td class="highlight">~50 ms</td>
+            <td>~100–250 ms</td>
+          </tr>
+          <tr>
+            <td>Audio support</td>
+            <td class="highlight">Pro tier</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>Multi-receiver</td>
+            <td class="highlight">Pro tier</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Hardware failure risk</td>
+            <td class="highlight">None (software only)</td>
+            <td>Real (RMA, firmware issues)</td>
+          </tr>
+          <tr>
+            <td>4K HDR passthrough</td>
+            <td class="highlight">No (1080p)</td>
+            <td>Yes (HD60 X)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="comparison-note fade-in">
+      <strong>Pick Elgato when:</strong> you're capturing a PS5 or Xbox Series X in 4K HDR, or you need a certified broadcast pipeline.<br>
+      <strong>Pick LANStream when:</strong> you have two PCs, a home network, and you want to keep the $200.
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">In 3 steps</div>
+      <h2 class="section-title">Live in under 2 minutes.</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-step fade-in">
+        <span class="how-num">1</span>
+        <h3>Open LANStream on your gaming PC.</h3>
+        <p>Go to <span class="mono">lanstream.app</span> in Chrome or Edge. Click "Share Screen" and pick the display your game is on.</p>
+      </div>
+      <div class="how-step fade-in">
+        <span class="how-num">2</span>
+        <h3>Copy the room ID.</h3>
+        <p>LANStream generates a short ID. Send it to yourself — Discord DM, email, smoke signal.</p>
+      </div>
+      <div class="how-step fade-in">
+        <span class="how-num">3</span>
+        <h3>Open LANStream on your streaming PC.</h3>
+        <p>Paste the ID, click "Connect." In OBS, add a Window Capture source pointed at the receiver tab. You're live.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">Pricing</div>
+      <h2 class="section-title">Free does the job. Pro unlocks more.</h2>
+      <p class="section-sub">The free version is the whole point. Pro is for the people who want more.</p>
+    </div>
+    <div class="pricing-toggle-wrap fade-in">
+      <div class="pricing-toggle">
+        <button class="active" data-period="monthly">Monthly</button>
+        <button data-period="yearly">Yearly <span class="toggle-savings">−25%</span></button>
+      </div>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card fade-in">
+        <h3>Free</h3>
+        <p>For the primary use case: one sender, one receiver, no fluff.</p>
+        <div class="price-tag">
+          <span class="price-amount">$0</span>
+          <span class="price-period">/forever</span>
+        </div>
+        <ul class="price-features">
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 1:1 video stream</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 1080p @ 60 fps</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ~50 ms LAN latency</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Open source (self-host anytime)</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> GitHub support via issues</li>
+        </ul>
+        <a href="{{GITHUB_URL}}" class="btn btn-secondary price-cta" data-placeholder="github">Get Started</a>
+      </div>
+      <div class="price-card featured fade-in">
+        <h3>Pro</h3>
+        <p>For streamers who want audio, multi-viewer, and locked rooms.</p>
+        <div class="price-tag">
+          <span class="price-amount" id="proPrice" data-monthly="4" data-yearly="36">$4</span>
+          <span class="price-period" id="proPeriod">/month</span>
+          <span class="price-savings" id="proSavings">Save 25%</span>
+        </div>
+        <ul class="price-features">
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Everything in Free</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Password-protected rooms</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Audio streaming</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Multiple receivers</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Custom branding / domain</li>
+          <li class="included"><svg class="yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Priority support</li>
+        </ul>
+        <a href="{{STRIPE_URL}}" class="btn btn-primary price-cta" data-placeholder="stripe">Get Pro — Coming Soon</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">FAQ</div>
+      <h2 class="section-title">The questions you'd actually ask.</h2>
+    </div>
+    <div class="faq">
+      <div class="faq-item fade-in">
+        <button class="faq-q">
+          What latency should I expect?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">About 50 ms end-to-end over a wired gigabit LAN — lower than most hardware capture cards. Over WiFi, expect 80–200 ms depending on your router and congestion. Wired Ethernet is recommended for competitive play.</div>
+        </div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q">
+          Which browsers are supported?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Chrome, Edge, and Firefox are fully supported. Safari works but the screen-capture prompt is fussier — make sure you click the share button while the tab is focused, and grant the screen permission in Safari's site settings the first time.</div>
+        </div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q">
+          Does it work over WiFi?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Yes, on the 5 GHz band. Quality depends on your router. For 1080p60 we recommend wired Ethernet; 5 GHz WiFi is usually fine; 2.4 GHz is hit-or-miss.</div>
+        </div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q">
+          Can I stream audio too?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Not on the free tier today. Audio is a Pro feature, currently in development. If you need audio right now, the workaround is to use a free virtual audio cable and route it separately.</div>
+        </div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q">
+          Is it secure? Is my screen going anywhere?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">The video goes directly from one peer to the other over your LAN. It does not pass through any server we control. The only internet traffic is the initial handshake via the public PeerJS signaling servers, which only see the metadata needed to connect the two peers. Self-hosting instructions are in the README if you want zero internet at all.</div>
+        </div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q">
+          Why is it free?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Because it can be. LANStream is a single HTML file. The free version is genuinely useful and will stay free and open source forever. Pro funds the maintainer's time to keep building.</div>
+        </div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q">
+          When is Pro available?
+          <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">Audio, password rooms, and multi-receiver are in development. Watch the <a href="{{GITHUB_URL}}" data-placeholder="github">GitHub repo</a> for release notes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section>
+  <div class="container">
+    <div class="final-cta-wrap">
+      <div class="final-cta">
+        <div class="final-cta-inner fade-in">
+          <h2>Stop buying capture cards.<br>Start streaming over LAN.</h2>
+          <p>Open source · 2-minute setup · Works in your browser</p>
+          <div class="final-cta-buttons">
+            <a href="{{GITHUB_URL}}" class="btn btn-primary" data-placeholder="github">Get LANStream — Free</a>
+            <a href="{{KOFI_URL}}" class="btn btn-secondary" data-placeholder="kofi">Support on Ko-fi</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo" style="font-size: 18px;">
+          <span class="nav-logo-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </span>
+          LANStream
+        </a>
+        <p>The free, browser-based capture card. Open source, single HTML file, runs in any modern browser.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#comparison">Compare</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="{{GITHUB_URL}}" data-placeholder="github">GitHub</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="{{GITHUB_URL}}" data-placeholder="github">Releases</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="{{KOFI_URL}}" data-placeholder="kofi">Ko-fi</a></li>
+          <li><a href="{{GUMROAD_URL}}" data-placeholder="gumroad">Supporter Pack</a></li>
+          <li><a href="{{STRIPE_URL}}" data-placeholder="stripe">Pro (coming soon)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>LANStream v3 · Open source under the MIT license</span>
+      <span>© 2026 LANStream contributors.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// To rename this product: find/replace "LANStream" project-wide.
+
+(function () {
+  // Mobile menu toggle
+  var menuBtn = document.getElementById('menuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      mobileMenu.classList.toggle('open');
+    });
+    document.querySelectorAll('.mobile-link').forEach(function (link) {
+      link.addEventListener('click', function () { mobileMenu.classList.remove('open'); });
+    });
+  }
+
+  // Smooth scroll for in-page anchors
+  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+    anchor.addEventListener('click', function (e) {
+      var href = anchor.getAttribute('href');
+      if (!href || href === '#' || href.length < 2) return;
+      var target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // FAQ accordion — one open at a time
+  document.querySelectorAll('.faq-q').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.parentElement;
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function (i) { i.classList.remove('open'); });
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Pricing monthly/yearly toggle
+  var toggleBtns = document.querySelectorAll('.pricing-toggle button');
+  var proPrice = document.getElementById('proPrice');
+  var proPeriod = document.getElementById('proPeriod');
+  var proSavings = document.getElementById('proSavings');
+  if (proPrice && proPeriod && proSavings) {
+    toggleBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        toggleBtns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var period = btn.dataset.period;
+        if (period === 'yearly') {
+          proPrice.textContent = '$' + proPrice.dataset.yearly;
+          proPeriod.textContent = '/year';
+          proSavings.style.display = 'inline-block';
+        } else {
+          proPrice.textContent = '$' + proPrice.dataset.monthly;
+          proPeriod.textContent = '/month';
+          proSavings.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  // IntersectionObserver fade-in
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.fade-in').forEach(function (el) { observer.observe(el); });
+  } else {
+    document.querySelectorAll('.fade-in').forEach(function (el) { el.classList.add('visible'); });
+  }
+})();
+</script>
+
+</body>
+</html>
